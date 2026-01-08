@@ -14,17 +14,23 @@ enum Match {
 }
 
 struct MatchMarkers: View {
-    var matches: [Match]
+    let matches: [Match]
 
     var body: some View {
-        HStack {
-            VStack {
-                matchMarker(pegIndex: 0)
-                matchMarker(pegIndex: 1)
-            }
-            VStack {
-                matchMarker(pegIndex: 2)
-                matchMarker(pegIndex: 3)
+        let numPerCol = 2
+        let cols = (matches.count + numPerCol - 1) / numPerCol
+
+        return HStack {
+            ForEach(0..<cols, id: \.self) { col in
+                VStack {
+                    ForEach(0..<numPerCol, id: \.self) { row in
+                        let index = col * numPerCol + row
+
+                        if index < matches.count {
+                            matchMarker(pegIndex: index)
+                        }
+                    }
+                }
             }
         }
     }
