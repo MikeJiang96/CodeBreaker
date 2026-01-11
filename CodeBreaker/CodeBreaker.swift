@@ -7,27 +7,80 @@
 
 import SwiftUI
 
-typealias Peg = Color
+typealias Peg = String
 
 struct CodeBreaker {
+    static let faceEmojiChoices: [String] = ["😀", "😉", "😛", "😰", "😎"]
+    static let colorChoices: [String: Color] = [
+        "red": Color.red,
+        "green": Color.green,
+        "blue": Color.blue,
+        "yellow": Color.yellow,
+        "orange": Color.orange,
+    ]
+
+    static func colorByName(color: String) -> Color {
+        return colorChoices[color] ?? .clear
+    }
+
+    enum Theme: CaseIterable {
+        case color
+        case emoji
+    }
+
+    let theme: Theme
     let pegChoices: [Peg]
 
-    var masterCode = Code(kind: .master)
-    var guess = Code(kind: .guess)
+    var masterCode: Code
+    var guess: Code
     var attempts = [Code]()
 
-    init(pegChoices: [Peg] = [.red, .green, .blue, .yellow]) {
-        self.pegChoices = pegChoices
+    struct InitParam {
+        let pegSize: Int
+        let theme: Theme
+    }
+
+    static func genInitParam() -> InitParam {
+        return InitParam(
+            pegSize: Int.random(in: 3...6),
+            theme: Theme.allCases.randomElement() ?? .color
+        )
+    }
+
+    init(initParam: InitParam = genInitParam()) {
+        theme = initParam.theme
+
+        masterCode = Code(kind: .master, size: initParam.pegSize)
+        guess = Code(kind: .guess, size: initParam.pegSize)
+
+        switch theme {
+        case .color:
+            pegChoices = Array(CodeBreaker.colorChoices.keys)
+        case .emoji:
+            pegChoices = CodeBreaker.faceEmojiChoices
+        }
 
         masterCode.randomize(from: pegChoices)
         print(masterCode)
     }
 
     mutating func attemptGuess() {
+        if !validGuess() {
+            return
+        }
+
         var attemp = guess
 
         attemp.kind = .attempt(attemp.match(against: masterCode))
         attempts.append(attemp)
+    }
+
+    func validGuess() -> Bool {
+        if guess.pegs.allSatisfy({ $0 == Code.missing }) || attempts.contains(where: { $0.pegs == guess.pegs }) {
+            return false
+        }
+
+        return true
     }
 
     mutating func changeGuessPeg(at index: Int) {
@@ -43,15 +96,20 @@ struct CodeBreaker {
 
 struct Code {
     var kind: Kind
-    var pegs: [Peg] = Array(repeating: Code.missing, count: 4)
+    var pegs: [Peg]
 
-    static let missing: Peg = .clear
+    static let missing: Peg = " "
 
     enum Kind: Equatable {
         case master
         case guess
         case attempt([Match])
         case unknown
+    }
+
+    init(kind: Kind, size: Int) {
+        self.kind = kind
+        pegs = Array(repeating: Code.missing, count: size)
     }
 
     mutating func randomize(from pegChoices: [Peg]) {

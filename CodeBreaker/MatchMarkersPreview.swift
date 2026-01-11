@@ -30,6 +30,7 @@ struct MatchMarkersPreview: View {
 #Preview {
     MatchMarkersPreview(matches: [])
     MatchMarkersPreview(matches: [.exact, .inexact, .nomatch])
+    MatchMarkersPreview(matches: [.exact, .exact, .exact])
     MatchMarkersPreview(matches: [.exact, .inexact, .nomatch, .exact])
     MatchMarkersPreview(matches: [.exact, .inexact, .nomatch, .exact, .inexact])
     MatchMarkersPreview(matches: [.exact, .inexact, .nomatch, .exact, .inexact, .exact])

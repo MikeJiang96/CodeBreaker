@@ -25,10 +25,7 @@ struct MatchMarkers: View {
                 VStack {
                     ForEach(0..<numPerCol, id: \.self) { row in
                         let index = col * numPerCol + row
-
-                        if index < matches.count {
-                            matchMarker(pegIndex: index)
-                        }
+                        matchMarker(pegIndex: index)
                     }
                 }
             }
